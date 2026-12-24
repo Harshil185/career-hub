@@ -9,6 +9,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { AuthModule } from './auth/auth.module.js';
 let AppModule = class AppModule {
 };
 AppModule = __decorate([
@@ -16,6 +17,7 @@ AppModule = __decorate([
         imports: [
             ConfigModule.forRoot({ isGlobal: true }),
             PrismaModule,
+            AuthModule,
         ],
         controllers: [AppController],
         providers: [AppService],
