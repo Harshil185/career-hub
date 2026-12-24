@@ -1,0 +1,75 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum LinkPlatform {
+  LINKEDIN
+  GITHUB
+  PORTFOLIO
+  LEETCODE
+  TWITTER
+  OTHER
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  username     String       @unique
+  passwordHash String
+  fullName     String
+  headline     String?
+  bio          String?
+  role         Role         @default(USER)
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  resumes      Resume[]
+  socialLinks  SocialLink[]
+}
+
+model Resume {
+  id            String   @id @default(cuid())
+  userId        String
+  title         String
+  fileName      String
+  fileUrl       String
+  fileKey       String
+  fileSize      Int
+  isActive      Boolean  @default(true)
+  downloadCount Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model SocialLink {
+  id        String       @id @default(cuid())
+  userId    String
+  platform  LinkPlatform
+  label     String?
+  url       String
+  createdAt DateTime     @default(now())
+
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
