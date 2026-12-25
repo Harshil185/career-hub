@@ -4,61 +4,61 @@ export declare class ProfileService {
     private prisma;
     constructor(prisma: PrismaService);
     getMine(userId: string): import("@prisma/client").Prisma.Prisma__UserClient<{
-        email: string;
         fullName: string;
-        username: string;
-        id: string;
         headline: string | null;
         bio: string | null;
+        socialLinks: {
+            platform: import("@prisma/client").$Enums.LinkPlatform;
+            label: string | null;
+            url: string;
+            id: string;
+            createdAt: Date;
+            userId: string;
+        }[];
+        id: string;
+        email: string;
+        username: string;
         role: import("@prisma/client").$Enums.Role;
         resumes: {
             title: string;
             id: string;
             isActive: boolean;
             createdAt: Date;
-            fileKey: string;
-            fileUrl: string;
             userId: string;
             fileName: string;
+            fileUrl: string;
+            fileKey: string;
             fileSize: number;
             downloadCount: number;
-        }[];
-        socialLinks: {
-            id: string;
-            createdAt: Date;
-            userId: string;
-            platform: import("@prisma/client").$Enums.LinkPlatform;
-            label: string | null;
-            url: string;
         }[];
     } | null, null, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     updateMine(userId: string, dto: UpdateProfileDto): Promise<{
-        email: string;
         fullName: string;
-        username: string;
-        id: string;
         headline: string | null;
         bio: string | null;
+        socialLinks: {
+            platform: import("@prisma/client").$Enums.LinkPlatform;
+            label: string | null;
+            url: string;
+            id: string;
+            createdAt: Date;
+            userId: string;
+        }[];
+        id: string;
+        email: string;
+        username: string;
         role: import("@prisma/client").$Enums.Role;
         resumes: {
             title: string;
             id: string;
             isActive: boolean;
             createdAt: Date;
-            fileKey: string;
-            fileUrl: string;
             userId: string;
             fileName: string;
+            fileUrl: string;
+            fileKey: string;
             fileSize: number;
             downloadCount: number;
-        }[];
-        socialLinks: {
-            id: string;
-            createdAt: Date;
-            userId: string;
-            platform: import("@prisma/client").$Enums.LinkPlatform;
-            label: string | null;
-            url: string;
         }[];
     } | null>;
     getPublicProfile(username: string): Promise<{
@@ -71,20 +71,20 @@ export declare class ProfileService {
             id: string;
             isActive: boolean;
             createdAt: Date;
-            fileKey: string;
-            fileUrl: string;
             userId: string;
             fileName: string;
+            fileUrl: string;
+            fileKey: string;
             fileSize: number;
             downloadCount: number;
         };
         socialLinks: {
-            id: string;
-            createdAt: Date;
-            userId: string;
             platform: import("@prisma/client").$Enums.LinkPlatform;
             label: string | null;
             url: string;
+            id: string;
+            createdAt: Date;
+            userId: string;
         }[];
     }>;
     trackAndGetResumeUrl(username: string): Promise<string>;

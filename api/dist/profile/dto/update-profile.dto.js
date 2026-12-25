@@ -7,7 +7,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LinkPlatform } from '@prisma/client';
 import { Type } from 'class-transformer';
 import { IsArray, IsEnum, IsOptional, IsString, IsUrl, MaxLength, ValidateNested } from 'class-validator';
@@ -17,16 +17,19 @@ export class SocialLinkItemDto {
     url;
 }
 __decorate([
+    ApiProperty({ enum: LinkPlatform, example: LinkPlatform.GITHUB }),
     IsEnum(LinkPlatform),
     __metadata("design:type", String)
 ], SocialLinkItemDto.prototype, "platform", void 0);
 __decorate([
+    ApiPropertyOptional({ example: 'GitHub' }),
     IsOptional(),
     IsString(),
     MaxLength(40),
     __metadata("design:type", String)
 ], SocialLinkItemDto.prototype, "label", void 0);
 __decorate([
+    ApiProperty({ example: 'https://github.com/Harshil185' }),
     IsUrl({ require_protocol: true }),
     __metadata("design:type", String)
 ], SocialLinkItemDto.prototype, "url", void 0);

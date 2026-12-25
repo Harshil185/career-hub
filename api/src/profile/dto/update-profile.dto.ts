@@ -1,17 +1,20 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LinkPlatform } from '@prisma/client';
 import { Type } from 'class-transformer';
 import { IsArray, IsEnum, IsOptional, IsString, IsUrl, MaxLength, ValidateNested } from 'class-validator';
 
 export class SocialLinkItemDto {
+  @ApiProperty({ enum: LinkPlatform, example: LinkPlatform.GITHUB })
   @IsEnum(LinkPlatform)
   platform: LinkPlatform;
 
+  @ApiPropertyOptional({ example: 'GitHub' })
   @IsOptional()
   @IsString()
   @MaxLength(40)
   label?: string;
 
+  @ApiProperty({ example: 'https://github.com/Harshil185' })
   @IsUrl({ require_protocol: true })
   url: string;
 }
