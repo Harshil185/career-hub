@@ -1,6 +1,21 @@
-node_modules
-# Keep environment variables out of version control
-.env
+# Dependencies
+node_modules/
 
-/generated/prisma
-/uploads
+# Build outputs (NestJS & Vite)
+dist/
+build/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local PDF uploads & generated Prisma files
+uploads/
+generated/prisma/
+
+# Logs, tests & OS files
+*.log
+coverage/
+.DS_Store
+Thumbs.db
