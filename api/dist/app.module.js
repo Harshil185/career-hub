@@ -10,6 +10,8 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { ResumesModule } from './resumes/resumes.module.js';
+import { ProfileModule } from './profile/profile.module.js';
 let AppModule = class AppModule {
 };
 AppModule = __decorate([
@@ -18,6 +20,8 @@ AppModule = __decorate([
             ConfigModule.forRoot({ isGlobal: true }),
             PrismaModule,
             AuthModule,
+            ResumesModule,
+            ProfileModule,
         ],
         controllers: [AppController],
         providers: [AppService],
