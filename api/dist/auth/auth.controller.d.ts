@@ -9,10 +9,10 @@ export declare class AuthController {
         user: {
             hasResume: boolean;
             email: string;
-            role: import("@prisma/client").$Enums.Role;
-            id: string;
-            username: string;
             fullName: string;
+            username: string;
+            id: string;
+            role: import("@prisma/client").$Enums.Role;
         };
     }>;
     login(dto: LoginDto): Promise<{
