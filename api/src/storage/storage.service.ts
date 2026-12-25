@@ -20,8 +20,9 @@ export class StorageService {
 
     if (this.bucket && endpoint && accessKeyId && secretAccessKey) {
       this.s3 = new S3Client({
-        region: 'auto',
+        region: this.config.get<string>('S3_REGION') || 'auto',
         endpoint,
+        forcePathStyle: true, // Supabase S3
         credentials: { accessKeyId, secretAccessKey },
       });
     }
