@@ -1,132 +1,66 @@
 <p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
+  <img src="./public/banner.png" alt="CareerHub Banner" />
 </p>
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+# CareerHub API (NestJS + Prisma + PostgreSQL)
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Backend REST API powering **CareerHub** with JWT authentication, `USER` / `ADMIN` role-based access control, S3-compatible PDF resume storage, and interactive Swagger documentation.
 
-## Description
+- **Base URL:** https://career-hub-06f9.onrender.com/
+- **Swagger UI:** https://career-hub-06f9.onrender.com/docs
+- **Health Check:** https://career-hub-06f9.onrender.com/health
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Core Endpoints
 
-## Project setup
+| Module | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| **System** | `GET /` | Public | Service metadata & documentation links |
+| **System** | `GET /health` | Public | Live PostgreSQL connectivity & uptime check |
+| **Auth** | `POST /api/auth/register` | Public | Register a new user account |
+| **Auth** | `POST /api/auth/login` | Public | Authenticate and receive JWT Bearer token |
+| **Auth** | `GET /api/auth/me` | JWT | Get current authenticated user & `hasResume` flag |
+| **Resumes** | `POST /api/resumes` | JWT | Upload PDF resume (max 5 MB) & set active |
+| **Resumes** | `GET /api/resumes` | JWT | List user's uploaded resume versions |
+| **Resumes** | `PATCH /api/resumes/:id/activate` | JWT | Set a specific resume version as active |
+| **Resumes** | `DELETE /api/resumes/:id` | JWT | Delete a resume (blocked if last remaining resume) |
+| **Profile** | `GET /api/profile/me` | JWT | Fetch full profile, resumes & optional social links |
+| **Profile** | `PATCH /api/profile/me` | JWT | Update bio, headline & optional social links |
+| **Public** | `GET /api/public/:username` | Public | Fetch public profile & active resume metadata |
+| **Public** | `GET /api/public/:username/resume` | Public | Increment download counter & redirect to PDF |
+| **Admin** | `GET /api/admin/stats` | Admin | Platform totals (users, resumes, downloads) |
+| **Admin** | `GET /api/admin/users` | Admin | Searchable, paginated user directory |
+| **Admin** | `PATCH /api/admin/users/:id/status` | Admin | Suspend or reactivate a user account |
+| **Admin** | `DELETE /api/admin/users/:id` | Admin | Delete user & cascade-clean stored PDFs |
+| **Admin** | `GET /api/admin/resumes` | Admin | List all uploaded resumes for moderation |
+| **Admin** | `DELETE /api/admin/resumes/:id` | Admin | Remove a resume from DB and object storage |
 
-```bash
-$ npm install
+## Environment Variables (`api/.env`)
+
+```env
+PORT=3000
+DATABASE_URL="postgresql://..."
+JWT_SECRET="your_long_random_secret"
+FRONTEND_URL="http://localhost:5173"
+
+# S3-Compatible Storage (Supabase Storage / Cloudflare R2 / AWS S3)
+# Leave unset locally to use api/uploads/ fallback
+S3_BUCKET="resumes"
+S3_REGION="ap-south-1"
+S3_ENDPOINT="https://<project-ref>.storage.supabase.co/storage/v1/s3"
+S3_ACCESS_KEY_ID="your_access_key"
+S3_SECRET_ACCESS_KEY="your_secret_key"
+S3_PUBLIC_URL="https://<project-ref>.supabase.co/storage/v1/object/public/resumes"
 ```
 
-## Compile and run the project
+## Run Locally
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
+npx prisma migrate dev
+npm run start:dev
 ```
 
-## Run tests
+## Production Build (Render)
 
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
-```bash
-$ npx @nestjs/observe link
-```
-
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand:
-
-```bash
-$ npm install @nestjs/observe
-```
-
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- **Build Command:** `npm install && npx prisma generate && npm run build`
+- **Start Command:** `npx prisma migrate deploy && npm run start:prod`
