@@ -1,75 +1,47 @@
-# React + TypeScript + Vite
+<p align="center">
+  <img src="./public/banner.png" alt="CareerHub Banner" />
+</p>
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# CareerHub Web (React + TypeScript + Vite + Tailwind CSS)
 
-Currently, two official plugins are available:
+Responsive web application for **CareerHub**, providing user authentication, mandatory PDF resume onboarding, optional social profile management, shareable public profile pages, and a role-protected Admin Dashboard.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Live App:** https://career-hub-hd18.vercel.app/
 
-## React Compiler
+## Pages & Routes
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Route | Access | Purpose |
+| :--- | :--- | :--- |
+| `/login` | Public | User & Admin sign-in |
+| `/register` | Public | Account creation with custom public username |
+| `/dashboard` | Authenticated | Mandatory resume upload gate, version manager & optional social links |
+| `/u/:username` | Public | Shareable public profile card + tracked PDF resume download |
+| `/admin` | Admin Only | KPI overview, searchable user table, suspend/delete & resume moderation |
 
-## Expanding the ESLint configuration
+## Environment Variables (`web/.env.local`)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```env
+VITE_API_URL=http://localhost:3000/api
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+In production (Vercel), set:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```env
+VITE_API_URL=[https://career-hub-06f9.onrender.com/api](https://career-hub-06f9.onrender.com/api)
 ```
+
+## Run Locally
+
+```bash
+npm install
+npm run dev
+```
+
+## Production Build (Vercel)
+
+```bash
+npm run build
+npm run preview
+```
+
+SPA routing rewrites are handled automatically by `web/vercel.json`.
