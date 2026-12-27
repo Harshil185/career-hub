@@ -154,6 +154,7 @@ export function DashboardPage() {
       <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4">
           <div className="flex items-center gap-3">
+            <img src="/logo.png" alt="CareerHub logo" className="h-8 w-8 rounded-lg" />
             <span className="text-lg font-bold text-white">
               Career<span className="text-emerald-400">Hub</span>
             </span>
