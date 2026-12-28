@@ -1,4 +1,5 @@
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -17,7 +18,9 @@ export class AuthService {
     const username = dto.username.toLowerCase().trim();
 
     const existing = await this.prisma.user.findFirst({
-      where: { OR: [{ email }, { username }] },
+      where: {
+        OR: [{ email }, { username: { equals: username, mode: 'insensitive' } }],
+      },
     });
 
     if (existing) {
@@ -28,27 +31,58 @@ export class AuthService {
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
 
-    const user = await this.prisma.user.create({
-      data: {
-        fullName: dto.fullName.trim(),
-        username,
-        email,
-        passwordHash,
-      },
-      select: {
-        id: true,
-        email: true,
-        username: true,
-        fullName: true,
-        role: true,
-      },
-    });
+    let user;
+    try {
+      user = await this.prisma.user.create({
+        data: {
+          fullName: dto.fullName.trim(),
+          username,
+          email,
+          passwordHash,
+        },
+        select: {
+          id: true,
+          email: true,
+          username: true,
+          fullName: true,
+          role: true,
+        },
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        const target = error.meta?.target;
+        const usernameConflict = Array.isArray(target)
+          ? target.some(
+              (field) => typeof field === 'string' && field.toLowerCase().includes('username'),
+            )
+          : typeof target === 'string' && target.toLowerCase().includes('username');
+        throw new ConflictException(
+          usernameConflict ? 'Username already taken' : 'Email already registered',
+        );
+      }
+      throw error;
+    }
 
     const accessToken = await this.signToken(user.id, user.email, user.role);
     return {
       accessToken,
       user: { ...user, hasResume: false },
     };
+  }
+
+  async checkUsernameAvailability(value: string) {
+    const username = value.toLowerCase().trim();
+    const valid = /^[a-z0-9-]{3,30}$/.test(username);
+    if (!valid) {
+      return { available: false };
+    }
+
+    const existing = await this.prisma.user.findFirst({
+      where: { username: { equals: username, mode: 'insensitive' } },
+      select: { id: true },
+    });
+
+    return { available: !existing };
   }
 
   async login(dto: LoginDto) {

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { ExternalLink, FileText } from 'lucide-react';
+import { Eye, ExternalLink, FileText, QrCode } from 'lucide-react';
 import { api, API_URL } from '../lib/api';
+import { PdfPreviewModal } from '../components/PdfPreviewModal';
+import { QrShareModal } from '../components/QrShareModal';
 
 interface PublicProfile {
   username: string;
@@ -10,6 +12,7 @@ interface PublicProfile {
   bio?: string;
   activeResume: {
     title: string;
+    fileUrl: string;
     downloadCount: number;
   };
   socialLinks: {
@@ -24,6 +27,8 @@ export function PublicProfilePage() {
   const { username } = useParams();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const [showQr, setShowQr] = useState(false);
 
   useEffect(() => {
     api
@@ -73,6 +78,21 @@ export function PublicProfilePage() {
           View / Download Resume ({profile.activeResume.title})
         </a>
 
+        <div className="mt-2.5 flex gap-2">
+          <button
+            onClick={() => setShowPreview(true)}
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-700 py-2.5 text-xs font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-white"
+          >
+            <Eye size={15} /> Preview PDF
+          </button>
+          <button
+            onClick={() => setShowQr(true)}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-white"
+          >
+            <QrCode size={15} /> QR
+          </button>
+        </div>
+
         {/* Optional Social Links */}
         {profile.socialLinks.length > 0 && (
           <div className="mt-4 space-y-2.5">
@@ -91,6 +111,20 @@ export function PublicProfilePage() {
           </div>
         )}
       </div>
+      {showPreview && (
+        <PdfPreviewModal
+          title={profile.activeResume.title}
+          url={profile.activeResume.fileUrl}
+          onClose={() => setShowPreview(false)}
+        />
+      )}
+      {showQr && (
+        <QrShareModal
+          username={profile.username}
+          url={window.location.href}
+          onClose={() => setShowQr(false)}
+        />
+      )}
     </div>
   );
 }

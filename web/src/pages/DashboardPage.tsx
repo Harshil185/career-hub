@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type DragEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -12,9 +12,15 @@ import {
   Shield,
   Trash2,
   Upload,
+  Eye,
+  QrCode,
+  UploadCloud,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { toast } from 'sonner';
+import { PdfPreviewModal } from '../components/PdfPreviewModal';
+import { QrShareModal } from '../components/QrShareModal';
 
 type Platform = 'LINKEDIN' | 'GITHUB' | 'PORTFOLIO' | 'LEETCODE' | 'TWITTER' | 'OTHER';
 
@@ -53,6 +59,11 @@ export function DashboardPage() {
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
 
+  const [dragging, setDragging] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [previewPdf, setPreviewPdf] = useState<{ title: string; url: string } | null>(null);
+  const [showQr, setShowQr] = useState(false);
+
   const loadProfile = async () => {
     const { data } = await api.get('/profile/me');
     setFullName(data.fullName || '');
@@ -75,24 +86,41 @@ export function DashboardPage() {
   async function handleUpload(e: FormEvent) {
     e.preventDefault();
     if (!file) return;
-    setError('');
-    setMessage('');
     setUploading(true);
+    setUploadProgress(0);
     try {
       const formData = new FormData();
       formData.append('file', file);
       if (resumeTitle.trim()) formData.append('title', resumeTitle.trim());
-      await api.post('/resumes', formData);
+
+      await api.post('/resumes', formData, {
+        onUploadProgress: (evt) => {
+          if (evt.total) setUploadProgress(Math.round((evt.loaded * 100) / evt.total));
+        },
+      });
       setResumeTitle('');
       setFile(null);
       await loadProfile();
       await refreshUser();
-      setMessage('Resume uploaded and set as active!');
+      toast.success('Resume uploaded and set as active!');
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Upload failed');
+      toast.error(err.response?.data?.message || 'Upload failed');
     } finally {
       setUploading(false);
+      setUploadProgress(0);
     }
+  }
+
+  function handleDrop(e: DragEvent<HTMLLabelElement>) {
+    e.preventDefault();
+    setDragging(false);
+    const dropped = e.dataTransfer.files?.[0];
+    if (!dropped) return;
+    if (dropped.type !== 'application/pdf') {
+      toast.error('Please drop a PDF file only');
+      return;
+    }
+    setFile(dropped);
   }
 
   async function handleActivate(id: string) {
@@ -216,6 +244,12 @@ export function DashboardPage() {
               {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
               {copied ? 'Copied!' : 'Copy Link'}
             </button>
+            <button
+              onClick={() => setShowQr(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-slate-900 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:bg-slate-800"
+            >
+              <QrCode size={14} /> QR Code
+            </button>
           </div>
         )}
 
@@ -229,28 +263,59 @@ export function DashboardPage() {
             Upload PDF resumes (max 5 MB). Keep multiple versions and mark one as Active.
           </p>
 
-          <form onSubmit={handleUpload} className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-12">
-            <input
-              type="text"
-              value={resumeTitle}
-              onChange={(e) => setResumeTitle(e.target.value)}
-              placeholder="Version title (e.g., Node.js Backend Resume)"
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white sm:col-span-5"
-            />
-            <input
-              type="file"
-              accept="application/pdf"
-              required
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-300 sm:col-span-4"
-            />
-            <button
-              disabled={uploading || !file}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50 sm:col-span-3"
+          <form onSubmit={handleUpload} className="mt-5 space-y-3">
+            <label
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={handleDrop}
+              className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition ${dragging
+                  ? 'border-emerald-400 bg-emerald-500/10'
+                  : 'border-slate-700 bg-slate-950/60 hover:border-slate-500'
+                }`}
             >
-              <Upload size={16} />
-              {uploading ? 'Uploading...' : 'Upload PDF'}
-            </button>
+              <UploadCloud size={28} className="text-emerald-400" />
+              <p className="mt-2 text-sm font-medium text-white">
+                {file ? file.name : 'Drag & drop your PDF resume here, or click to browse'}
+              </p>
+              <p className="mt-1 text-xs text-slate-400">
+                {file ? `${(file.size / 1024).toFixed(0)} KB selected` : 'PDF only · Max 5 MB'}
+              </p>
+              <input
+                type="file"
+                accept="application/pdf"
+                className="hidden"
+                onChange={(e) => setFile(e.target.files?.[0] || null)}
+              />
+            </label>
+
+            {uploading && (
+              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                <div
+                  className="h-full bg-emerald-500 transition-all duration-150"
+                  style={{ width: `${uploadProgress}%` }}
+                />
+              </div>
+            )}
+
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <input
+                type="text"
+                value={resumeTitle}
+                onChange={(e) => setResumeTitle(e.target.value)}
+                placeholder="Version title (e.g., Node.js Backend Resume)"
+                className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+              />
+              <button
+                disabled={uploading || !file}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-500 px-5 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+              >
+                <Upload size={16} />
+                {uploading ? `Uploading ${uploadProgress}%` : 'Upload PDF'}
+              </button>
+            </div>
           </form>
 
           <div className="mt-6 space-y-3">
@@ -277,14 +342,12 @@ export function DashboardPage() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <a
-                    href={r.fileUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-200 hover:border-slate-500"
+                  <button
+                    onClick={() => setPreviewPdf({ title: r.title, url: r.fileUrl })}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-200 hover:border-slate-500"
                   >
-                    View PDF
-                  </a>
+                    <Eye size={13} /> Preview
+                  </button>
                   {!r.isActive && (
                     <button
                       onClick={() => handleActivate(r.id)}
@@ -412,6 +475,16 @@ export function DashboardPage() {
           </button>
         </form>
       </main>
+      {previewPdf && (
+        <PdfPreviewModal
+          title={previewPdf.title}
+          url={previewPdf.url}
+          onClose={() => setPreviewPdf(null)}
+        />
+      )}
+      {showQr && user && (
+        <QrShareModal username={user.username} url={publicUrl} onClose={() => setShowQr(false)} />
+      )}
     </div>
   );
 }
