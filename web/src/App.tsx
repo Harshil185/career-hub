@@ -5,6 +5,8 @@ import { RegisterPage } from './pages/RegisterPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { PublicProfilePage } from './pages/PublicProfilePage';
 import { AdminPage } from './pages/AdminPage';
+import { Toaster } from 'sonner';
+import { LandingPage } from './pages/LandingPage';
 
 function AdminRoute({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
@@ -25,6 +27,7 @@ function AppRoutes() {
 
   return (
     <Routes>
+      <Route path="/" element={<LandingPage />} />
       <Route
         path="/admin"
         element={
@@ -44,7 +47,7 @@ function AppRoutes() {
         }
       />
       <Route path="/u/:username" element={<PublicProfilePage />} />
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
@@ -53,6 +56,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <Toaster richColors position="top-right" theme="dark" />
         <AppRoutes />
       </BrowserRouter>
     </AuthProvider>
