@@ -210,7 +210,10 @@ export function DashboardPage() {
               </Link>
             )}
             <button
-              onClick={logout}
+              onClick={() => {
+                logout();
+                window.location.replace('/');
+              }}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:border-slate-500"
             >
               <LogOut size={14} /> Logout
